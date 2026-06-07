@@ -1,0 +1,2353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A standalone metacognitive reflection tool for college digital media studies students: I Used to Think / Now I Think.">
+  <title>I Used to Think / Now I Think</title>
+  <style>
+    :root {
+      --um-red: #c8102e;
+      --um-red-dark: #9d1027;
+      --um-navy: #13294b;
+      --um-navy-2: #223f68;
+      --um-powder: #5eb6e4;
+      --um-powder-light: #eaf6fd;
+      --um-gray: #75787b;
+      --um-gray-light: #edf0f3;
+      --ink: #172033;
+      --muted: #5c6675;
+      --paper: #ffffff;
+      --wash: #f7f8fb;
+      --line: #d6dde7;
+      --focus: #004c97;
+      --changed: #c8102e;
+      --complicated: #7a4e00;
+      --reinforced: #136b46;
+      --unresolved: #454d59;
+      --shadow: 0 18px 38px rgba(19, 41, 75, 0.12);
+      --radius: 8px;
+      --font-sans: "Open Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Merriweather", Georgia, "Times New Roman", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(94, 182, 228, 0.2), rgba(247, 248, 251, 0) 25rem),
+        var(--wash);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.62;
+    }
+
+    a {
+      color: var(--um-red);
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.18em;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -6rem;
+      z-index: 20;
+      padding: 0.7rem 1rem;
+      border: 2px solid var(--um-red);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--um-navy);
+      font-weight: 800;
+      transition: top 0.18s ease;
+    }
+
+    .skip-link:focus {
+      top: 1rem;
+    }
+
+    .app-shell {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--um-navy);
+      color: var(--paper);
+      border-bottom: 5px solid var(--um-red);
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+      gap: clamp(1rem, 3vw, 2rem);
+      align-items: end;
+      padding: clamp(1.15rem, 3vw, 2rem);
+    }
+
+    .eyebrow {
+      margin: 0 0 0.55rem;
+      color: #dcefff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    legend {
+      font-family: var(--font-serif);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      max-width: 14ch;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 800;
+    }
+
+    .masthead p {
+      max-width: 760px;
+      margin: 0.95rem 0 0;
+      color: #edf6ff;
+      font-size: clamp(1rem, 1.4vw, 1.16rem);
+    }
+
+    .status-card {
+      display: grid;
+      gap: 0.8rem;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .status-card strong {
+      display: block;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
+    .status-card span {
+      display: block;
+      color: #e8f4ff;
+      font-size: 0.94rem;
+    }
+
+    .privacy-list {
+      display: grid;
+      gap: 0.35rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: #eaf6ff;
+      font-size: 0.92rem;
+    }
+
+    .privacy-list li {
+      display: grid;
+      grid-template-columns: 1.2rem minmax(0, 1fr);
+      gap: 0.4rem;
+      align-items: start;
+    }
+
+    .privacy-list li::before {
+      width: 0.62rem;
+      height: 0.62rem;
+      margin-top: 0.42rem;
+      border-radius: 50%;
+      background: var(--um-powder);
+      content: "";
+    }
+
+    .top-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.95rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .progress-meter {
+      height: 0.72rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--um-gray-light);
+    }
+
+    .progress-meter span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--um-red), var(--um-powder));
+      transition: width 0.2s ease;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.55rem;
+    }
+
+    main {
+      display: grid;
+      gap: 1rem;
+      padding: clamp(1rem, 3vw, 2rem);
+    }
+
+    .intro-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .instructions,
+    .note-panel,
+    .stage,
+    .output-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .instructions,
+    .note-panel {
+      padding: clamp(1rem, 2vw, 1.25rem);
+    }
+
+    .instructions h2,
+    .note-panel h2,
+    .stage h2,
+    .output-panel h2 {
+      margin: 0;
+      color: var(--um-navy);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+    }
+
+    .instructions p,
+    .note-panel p {
+      margin: 0.7rem 0 0;
+      color: var(--muted);
+    }
+
+    .step-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step-list li {
+      min-height: 5.5rem;
+      padding: 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+    }
+
+    .step-list b {
+      display: block;
+      color: var(--um-red-dark);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+
+    .step-list span {
+      display: block;
+      margin-top: 0.25rem;
+      color: var(--ink);
+      font-size: 0.92rem;
+    }
+
+    .note-panel {
+      border-top: 5px solid var(--um-powder);
+    }
+
+    .note-panel small {
+      display: block;
+      margin-top: 0.8rem;
+      color: var(--muted);
+      font-size: 0.87rem;
+    }
+
+    .stage {
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: start;
+      padding: clamp(1rem, 2vw, 1.35rem);
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(19, 41, 75, 0.06), rgba(94, 182, 228, 0.12));
+    }
+
+    .stage-header p {
+      max-width: 760px;
+      margin: 0.45rem 0 0;
+      color: var(--muted);
+    }
+
+    .stage-body {
+      display: grid;
+      gap: 1.15rem;
+      padding: clamp(1rem, 2vw, 1.35rem);
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    legend {
+      margin-bottom: 0.55rem;
+      color: var(--um-navy);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    label {
+      display: block;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .field-note {
+      margin: 0.2rem 0 0.45rem;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    textarea,
+    input[type="text"],
+    select {
+      width: 100%;
+      border: 1px solid #bfc8d5;
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--ink);
+      line-height: 1.45;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    textarea {
+      min-height: 8.75rem;
+      padding: 0.8rem 0.9rem;
+      resize: vertical;
+    }
+
+    input[type="text"],
+    select {
+      min-height: 2.85rem;
+      padding: 0.55rem 0.7rem;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(0, 76, 151, 0.16);
+      outline: 0;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .choice,
+    .chip,
+    .btn {
+      min-height: 2.65rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--um-navy);
+      font-weight: 800;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .choice:hover,
+    .chip:hover,
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .choice {
+      display: grid;
+      gap: 0.35rem;
+      align-content: start;
+      min-height: 8.5rem;
+      padding: 0.85rem;
+      text-align: left;
+    }
+
+    .choice span {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .choice[aria-pressed="true"],
+    .chip[aria-pressed="true"] {
+      border-color: var(--um-red);
+      background: #fff5f6;
+      color: var(--um-red-dark);
+      box-shadow: inset 0 0 0 2px rgba(200, 16, 46, 0.14);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .chip::before {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+
+    .chip[data-tag="changed"] {
+      color: var(--changed);
+    }
+
+    .chip[data-tag="complicated"] {
+      color: var(--complicated);
+    }
+
+    .chip[data-tag="reinforced"] {
+      color: var(--reinforced);
+    }
+
+    .chip[data-tag="unresolved"] {
+      color: var(--unresolved);
+    }
+
+    .lens-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .lens-card {
+      display: grid;
+      gap: 0.4rem;
+      min-height: 9.5rem;
+      padding: 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+    }
+
+    .lens-card label {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.5rem;
+      align-items: start;
+      font-size: 0.95rem;
+    }
+
+    .lens-card input {
+      width: 1.08rem;
+      height: 1.08rem;
+      margin: 0.18rem 0 0;
+      accent-color: var(--um-red);
+    }
+
+    .lens-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+
+    .mini-panel {
+      padding: 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+    }
+
+    .mini-panel h3 {
+      margin: 0;
+      color: var(--um-navy);
+      font-size: 1.05rem;
+    }
+
+    .mini-panel p {
+      margin: 0.45rem 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+
+    .slider-wrap {
+      padding: 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: baseline;
+      color: var(--um-navy);
+      font-weight: 800;
+    }
+
+    .slider-value {
+      min-width: 5.8rem;
+      color: var(--um-red-dark);
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0.75rem 0 0.4rem;
+      accent-color: var(--um-red);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 0.9rem;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      border-color: var(--um-red);
+      background: var(--um-red);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--um-red-dark);
+    }
+
+    .btn-secondary {
+      border-color: var(--um-navy);
+      background: var(--um-navy);
+      color: #ffffff;
+    }
+
+    .btn-quiet {
+      background: #ffffff;
+      color: var(--um-navy);
+    }
+
+    .btn-small {
+      min-height: 2.35rem;
+      padding: 0.48rem 0.65rem;
+      font-size: 0.9rem;
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.15rem;
+    }
+
+    .stage-actions .left,
+    .stage-actions .right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .output-panel {
+      overflow: hidden;
+    }
+
+    .output-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+      padding: clamp(1rem, 2vw, 1.25rem);
+      border-bottom: 1px solid var(--line);
+      background: var(--um-navy);
+      color: #ffffff;
+    }
+
+    .output-header h2 {
+      color: #ffffff;
+    }
+
+    .output-header p {
+      margin: 0.35rem 0 0;
+      color: #e8f4ff;
+    }
+
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.55rem;
+    }
+
+    .output-body {
+      display: grid;
+      gap: 0.9rem;
+      padding: clamp(1rem, 2vw, 1.25rem);
+    }
+
+    .report-preview {
+      display: grid;
+      gap: 1rem;
+      padding: clamp(1rem, 2vw, 1.25rem);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    .report-intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .report-intro h3,
+    .teacher-snapshot h3,
+    .reflection-card h3 {
+      margin: 0;
+      color: var(--um-navy);
+      font-size: 1.15rem;
+    }
+
+    .report-intro p,
+    .teacher-snapshot p,
+    .reflection-card p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .report-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.2rem;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--um-powder-light);
+      color: var(--um-navy);
+      font-size: 0.88rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .synthesis-matrix-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    .synthesis-matrix {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    .synthesis-matrix th,
+    .synthesis-matrix td {
+      padding: 0.85rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .synthesis-matrix thead th {
+      background: var(--um-navy);
+      color: #ffffff;
+      font-size: 0.86rem;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .synthesis-matrix tbody th {
+      width: 22%;
+      background: #fbfcfe;
+      color: var(--um-navy);
+      font-weight: 900;
+    }
+
+    .synthesis-matrix tr:last-child th,
+    .synthesis-matrix tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .matrix-kicker {
+      display: block;
+      margin-bottom: 0.22rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .matrix-cell-muted {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .token-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .token {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.85rem;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid rgba(19, 41, 75, 0.18);
+      border-radius: var(--radius);
+      background: #f5f9fd;
+      color: var(--um-navy);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .token[data-tone="changed"] {
+      border-color: rgba(200, 16, 46, 0.28);
+      background: #fff5f6;
+      color: var(--changed);
+    }
+
+    .token[data-tone="complicated"] {
+      border-color: rgba(122, 78, 0, 0.28);
+      background: #fff8e8;
+      color: var(--complicated);
+    }
+
+    .token[data-tone="reinforced"] {
+      border-color: rgba(19, 107, 70, 0.28);
+      background: #edf9f3;
+      color: var(--reinforced);
+    }
+
+    .token[data-tone="unresolved"],
+    .token.empty {
+      border-color: rgba(69, 77, 89, 0.24);
+      background: #f5f6f8;
+      color: var(--unresolved);
+    }
+
+    .teacher-snapshot {
+      display: grid;
+      gap: 0.8rem;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--um-red);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+    }
+
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .teacher-grid div {
+      min-height: 5.2rem;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    .teacher-grid span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .teacher-grid strong {
+      display: block;
+      margin-top: 0.3rem;
+      color: var(--um-navy);
+      line-height: 1.25;
+    }
+
+    .meter-stack {
+      display: grid;
+      gap: 0.7rem;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+    }
+
+    .meter-row {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr) 4.2rem;
+      gap: 0.65rem;
+      align-items: center;
+      color: var(--um-navy);
+      font-weight: 800;
+    }
+
+    .mini-meter {
+      height: 0.8rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--um-gray-light);
+    }
+
+    .mini-meter span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--um-red), var(--um-powder));
+      transition: width 0.18s ease;
+    }
+
+    .reflection-card {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    .reflection-card div {
+      display: grid;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+      color: var(--ink);
+    }
+
+    .reflection-card div p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+    }
+
+    .placeholder-text {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .reflection-output {
+      min-height: 16rem;
+      background: #fbfcfe;
+    }
+
+    .toast {
+      min-height: 1.4rem;
+      color: var(--um-red-dark);
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 1.25rem clamp(1rem, 3vw, 2rem) 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .license-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .license-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2rem;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #ffffff;
+      color: var(--um-navy);
+      font-weight: 900;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 980px) {
+      .masthead,
+      .intro-band,
+      .stage-header,
+      .output-header,
+      .report-intro {
+        grid-template-columns: 1fr;
+      }
+
+      .top-tools,
+      .footer {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar-actions,
+      .footer {
+        justify-content: start;
+      }
+
+      .step-list,
+      .choice-grid,
+      .lens-grid,
+      .teacher-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        font-size: 15px;
+      }
+
+      .masthead,
+      main,
+      .top-tools {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+      }
+
+      .step-list,
+      .choice-grid,
+      .lens-grid,
+      .field-grid,
+      .compare-grid,
+      .slider-grid,
+      .teacher-grid,
+      .meter-row {
+        grid-template-columns: 1fr;
+      }
+
+      .choice,
+      .lens-card {
+        min-height: auto;
+      }
+
+      .stage-actions {
+        display: grid;
+      }
+
+      .stage-actions .left,
+      .stage-actions .right,
+      .toolbar-actions {
+        display: grid;
+        width: 100%;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .output-actions {
+        display: grid;
+        justify-content: stretch;
+      }
+
+      .report-badge {
+        justify-self: start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      .skip-link,
+      header,
+      .top-tools,
+      .intro-band,
+      .stage,
+      .output-header,
+      .output-body > label,
+      .reflection-output,
+      .stage-actions,
+      .footer {
+        display: none !important;
+      }
+
+      .app-shell,
+      main,
+      .output-panel,
+      .output-body,
+      .report-preview {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      main {
+        display: block;
+      }
+
+      .report-preview {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .report-intro,
+      .synthesis-matrix-wrap,
+      .teacher-snapshot,
+      .meter-stack,
+      .reflection-card {
+        break-inside: avoid;
+      }
+
+      .synthesis-matrix {
+        min-width: 0;
+      }
+
+      .synthesis-matrix thead th {
+        background: #13294b !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .token,
+      .teacher-grid div,
+      .mini-meter span,
+      .report-badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#activity">Skip to activity</a>
+  <div class="app-shell">
+    <header>
+      <div class="masthead">
+        <div>
+          <p class="eyebrow">Digital Media Studies Reflection Studio</p>
+          <h1>I Used to Think / Now I Think</h1>
+          <p>
+            Use this space to name an early belief about a technology topic, compare what shifted as you learned, and produce a visual synthesis report you can submit through Blackboard.
+          </p>
+        </div>
+        <aside class="status-card" aria-label="Privacy and attribution">
+          <strong>Private by design</strong>
+          <ul class="privacy-list">
+            <li>No accounts, analytics, cookies, local storage, or network submission.</li>
+            <li>Your writing stays in this browser tab until you copy it or refresh the page.</li>
+            <li>Attribution: Marc Watkins. License: CC-BY 4.0.</li>
+          </ul>
+        </aside>
+      </div>
+    </header>
+
+    <section class="top-tools" aria-label="Activity progress">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="progressText">0 of 7 reflection moves complete</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-meter" aria-hidden="true">
+          <span id="progressBar"></span>
+        </div>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-quiet btn-small" type="button" id="jumpOutput">Review report</button>
+        <button class="btn btn-quiet btn-small" type="button" id="resetActivity">Clear all fields</button>
+      </div>
+    </section>
+
+    <main id="activity">
+      <section class="intro-band" aria-labelledby="instructionsTitle">
+        <div class="instructions">
+          <h2 id="instructionsTitle">How To Use It</h2>
+          <p>
+            Move through the prompts in any order. Start with your initial belief, then return after discussion, reading, research, studio work, or critique to mark what changed, what became more complicated, and what remains open.
+          </p>
+          <ol class="step-list">
+            <li><b>1. Topic</b><span>Choose the technology or media issue you are thinking about.</span></li>
+            <li><b>2. First take</b><span>Capture what you used to think before new evidence entered.</span></li>
+            <li><b>3. Compare</b><span>Look at the issue through several digital media lenses.</span></li>
+            <li><b>4. Report</b><span>Review the synthesis matrix and export it for Blackboard.</span></li>
+          </ol>
+        </div>
+        <aside class="note-panel" aria-labelledby="pauseTitle">
+          <h2 id="pauseTitle">Returning Later</h2>
+          <p>
+            This page intentionally does not save student data. If you need to pause, copy your notes into your own document and paste them back when you return.
+          </p>
+          <small>Refreshing or closing this tab clears what you typed here.</small>
+        </aside>
+      </section>
+
+      <section class="stage" aria-labelledby="topicTitle">
+        <div class="stage-header">
+          <div>
+            <h2 id="topicTitle">1. Set The Topic</h2>
+            <p>Pick a digital media or technology issue. You can use a course topic, a case from class, or your own example.</p>
+          </div>
+          <span class="counter" id="topicCounter">Waiting for a topic</span>
+        </div>
+        <div class="stage-body">
+          <fieldset>
+            <legend>Choose a topic starter</legend>
+            <p class="field-note">Selecting one fills the topic field. You can edit it afterward.</p>
+            <div class="choice-grid" id="topicChoices">
+              <button class="choice" type="button" data-topic="Generative AI in creative work">
+                Generative AI
+                <span>Creativity, automation, labor, authorship, hallucination, training data.</span>
+              </button>
+              <button class="choice" type="button" data-topic="Algorithmic recommendation systems">
+                Algorithms
+                <span>Feeds, search ranking, visibility, engagement, personalization.</span>
+              </button>
+              <button class="choice" type="button" data-topic="Data privacy and platform surveillance">
+                Data Privacy
+                <span>Consent, tracking, prediction, targeted ads, data brokerage.</span>
+              </button>
+              <button class="choice" type="button" data-topic="Social media influence and public discourse">
+                Social Platforms
+                <span>Identity, attention, misinformation, moderation, creator economies.</span>
+              </button>
+            </div>
+          </fieldset>
+          <div class="field-grid">
+            <div class="wide">
+              <label for="topicInput">My technology topic</label>
+              <p class="field-note">Be specific enough that your reflection has a clear object.</p>
+              <input id="topicInput" type="text" autocomplete="off" placeholder="Example: TikTok's recommendation system and political information">
+            </div>
+            <div>
+              <label for="contextInput">Course context or source</label>
+              <p class="field-note">Optional: name the reading, case, discussion, lab, or project that shaped your thinking.</p>
+              <input id="contextInput" type="text" autocomplete="off" placeholder="Example: class debate, documentary, data audit, reading">
+            </div>
+            <div>
+              <label for="audienceInput">Audience or community affected</label>
+              <p class="field-note">Optional: who matters in this issue?</p>
+              <input id="audienceInput" type="text" autocomplete="off" placeholder="Example: students, creators, moderators, gig workers">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage" aria-labelledby="initialTitle">
+        <div class="stage-header">
+          <div>
+            <h2 id="initialTitle">2. I Used To Think</h2>
+            <p>Write the belief you started with. Aim for honesty rather than polish.</p>
+          </div>
+          <span class="counter"><span id="initialWords">0</span> words</span>
+        </div>
+        <div class="stage-body">
+          <div>
+            <label for="initialBelief">Initial belief</label>
+            <p class="field-note">Try a sentence like: "I used to think this technology mostly..."</p>
+            <textarea id="initialBelief" placeholder="I used to think..."></textarea>
+          </div>
+          <fieldset>
+            <legend>How did that first belief feel?</legend>
+            <div class="slider-grid">
+              <div class="slider-wrap">
+                <div class="slider-top">
+                  <label for="initialConfidence">Confidence</label>
+                  <span class="slider-value" id="initialConfidenceValue">3 / 5</span>
+                </div>
+                <input id="initialConfidence" type="range" min="1" max="5" value="3">
+                <div class="scale-labels" aria-hidden="true">
+                  <span>uncertain</span>
+                  <span>certain</span>
+                </div>
+              </div>
+              <div class="slider-wrap">
+                <div class="slider-top">
+                  <label for="initialComplexity">Complexity</label>
+                  <span class="slider-value" id="initialComplexityValue">3 / 5</span>
+                </div>
+                <input id="initialComplexity" type="range" min="1" max="5" value="3">
+                <div class="scale-labels" aria-hidden="true">
+                  <span>simple</span>
+                  <span>layered</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="stage" aria-labelledby="compareTitle">
+        <div class="stage-header">
+          <div>
+            <h2 id="compareTitle">3. Compare Lenses</h2>
+            <p>Choose the lenses that helped you see the topic differently. These are not right answers; they are thinking moves.</p>
+          </div>
+          <span class="counter"><span id="lensCount">0</span> selected</span>
+        </div>
+        <div class="stage-body">
+          <fieldset>
+            <legend>Which lenses mattered?</legend>
+            <div class="lens-grid">
+              <div class="lens-card">
+                <label><input type="checkbox" name="lens" value="users and lived experience"> Users</label>
+                <p>Whose choices, identities, habits, or vulnerabilities are shaped by the technology?</p>
+              </div>
+              <div class="lens-card">
+                <label><input type="checkbox" name="lens" value="platform incentives and business models"> Incentives</label>
+                <p>How do revenue, attention, growth, or institutional goals shape design decisions?</p>
+              </div>
+              <div class="lens-card">
+                <label><input type="checkbox" name="lens" value="data, algorithms, and technical affordances"> Systems</label>
+                <p>What can the technology measure, automate, recommend, hide, or make visible?</p>
+              </div>
+              <div class="lens-card">
+                <label><input type="checkbox" name="lens" value="power, policy, and governance"> Power</label>
+                <p>Who gets to set rules, enforce norms, benefit, or absorb risk?</p>
+              </div>
+              <div class="lens-card">
+                <label><input type="checkbox" name="lens" value="culture, meaning, and representation"> Culture</label>
+                <p>What stories, values, identities, or assumptions become normalized?</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="compare-grid">
+            <div class="mini-panel">
+              <h3>Alternative A</h3>
+              <p>Write one reasonable way someone else might interpret the same topic.</p>
+              <label class="sr-only" for="altA">Alternative A</label>
+              <textarea id="altA" placeholder="One alternative view is..."></textarea>
+            </div>
+            <div class="mini-panel">
+              <h3>Alternative B</h3>
+              <p>Write a second interpretation, concern, or tradeoff.</p>
+              <label class="sr-only" for="altB">Alternative B</label>
+              <textarea id="altB" placeholder="Another way to see it is..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage" aria-labelledby="evidenceTitle">
+        <div class="stage-header">
+          <div>
+            <h2 id="evidenceTitle">4. What Mattered?</h2>
+            <p>Name the evidence, experience, or example that moved your thinking.</p>
+          </div>
+          <span class="counter"><span id="evidenceWords">0</span> words</span>
+        </div>
+        <div class="stage-body">
+          <div class="field-grid">
+            <div>
+              <label for="evidenceInput">Evidence that mattered</label>
+              <p class="field-note">This could be a reading, case, demo, dataset, artifact, peer comment, or contradiction.</p>
+              <textarea id="evidenceInput" placeholder="The evidence that mattered most was..."></textarea>
+            </div>
+            <div>
+              <label for="complicatedInput">What became more complicated?</label>
+              <p class="field-note">Identify a tension, tradeoff, uncertainty, or missing perspective.</p>
+              <textarea id="complicatedInput" placeholder="This became more complicated because..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage" aria-labelledby="tagsTitle">
+        <div class="stage-header">
+          <div>
+            <h2 id="tagsTitle">5. Tag The Shift</h2>
+            <p>Mark the kind of movement in your thinking. Select all that fit.</p>
+          </div>
+          <span class="counter"><span id="tagCount">0</span> selected</span>
+        </div>
+        <div class="stage-body">
+          <fieldset>
+            <legend>Reflection tags</legend>
+            <div class="chip-grid" id="tagChoices">
+              <button class="chip" type="button" aria-pressed="false" data-tag="changed">changed</button>
+              <button class="chip" type="button" aria-pressed="false" data-tag="complicated">complicated</button>
+              <button class="chip" type="button" aria-pressed="false" data-tag="reinforced">reinforced</button>
+              <button class="chip" type="button" aria-pressed="false" data-tag="unresolved">unresolved</button>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="stage" aria-labelledby="nowTitle">
+        <div class="stage-header">
+          <div>
+            <h2 id="nowTitle">6. Now I Think</h2>
+            <p>State your current thinking and the questions you still carry forward.</p>
+          </div>
+          <span class="counter"><span id="nowWords">0</span> words</span>
+        </div>
+        <div class="stage-body">
+          <div class="field-grid">
+            <div>
+              <label for="nowThinkInput">Current thinking</label>
+              <p class="field-note">Try: "Now I think..."</p>
+              <textarea id="nowThinkInput" placeholder="Now I think..."></textarea>
+            </div>
+            <div>
+              <label for="questionsInput">Questions that remain</label>
+              <p class="field-note">Good questions can be practical, ethical, technical, cultural, or personal.</p>
+              <textarea id="questionsInput" placeholder="Questions I still have include..."></textarea>
+            </div>
+          </div>
+          <fieldset>
+            <legend>How does your current belief feel?</legend>
+            <div class="slider-grid">
+              <div class="slider-wrap">
+                <div class="slider-top">
+                  <label for="nowConfidence">Confidence now</label>
+                  <span class="slider-value" id="nowConfidenceValue">3 / 5</span>
+                </div>
+                <input id="nowConfidence" type="range" min="1" max="5" value="3">
+                <div class="scale-labels" aria-hidden="true">
+                  <span>uncertain</span>
+                  <span>certain</span>
+                </div>
+              </div>
+              <div class="slider-wrap">
+                <div class="slider-top">
+                  <label for="nowComplexity">Complexity now</label>
+                  <span class="slider-value" id="nowComplexityValue">3 / 5</span>
+                </div>
+                <input id="nowComplexity" type="range" min="1" max="5" value="3">
+                <div class="scale-labels" aria-hidden="true">
+                  <span>simple</span>
+                  <span>layered</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="output-panel" aria-labelledby="outputTitle">
+        <div class="output-header">
+          <div>
+            <h2 id="outputTitle">7. Blackboard Report</h2>
+            <p>Review the visual synthesis matrix and narrative, revise anything you want, then export the completed report.</p>
+          </div>
+          <div class="output-actions" aria-label="Report export options">
+            <button class="btn btn-primary" type="button" id="copyReport">Copy report</button>
+            <button class="btn btn-quiet" type="button" id="printReport">Print</button>
+            <button class="btn btn-quiet" type="button" id="pdfReport">PDF</button>
+          </div>
+        </div>
+        <div class="output-body">
+          <article class="report-preview" id="blackboardReport" aria-labelledby="matrixTitle" tabindex="-1">
+            <div class="report-intro">
+              <div>
+                <h3 id="matrixTitle">Visual Synthesis Matrix</h3>
+                <p>This snapshot organizes the choices behind the reflection so the student and teacher can see how the thinking moved.</p>
+              </div>
+              <span class="report-badge" id="completionBadge">0% complete</span>
+            </div>
+
+            <div class="synthesis-matrix-wrap" role="region" aria-label="Visual synthesis matrix" tabindex="0">
+              <table class="synthesis-matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">Choice point</th>
+                    <th scope="col">Student selection</th>
+                    <th scope="col">How it guides the reflection</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Focus</th>
+                    <td>
+                      <span class="matrix-kicker">Topic</span>
+                      <span id="matrixTopic" class="matrix-cell-muted">Add a topic.</span>
+                    </td>
+                    <td>
+                      <span class="matrix-kicker">Audience or community</span>
+                      <span id="matrixAudience" class="matrix-cell-muted">Name who is affected.</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Starting belief</th>
+                    <td>
+                      <span class="matrix-kicker">I used to think</span>
+                      <span id="matrixInitial" class="matrix-cell-muted">Write the first belief.</span>
+                    </td>
+                    <td>
+                      <span class="matrix-kicker">Starting stance</span>
+                      <span id="matrixInitialMeter">Confidence 3 / 5, complexity 3 / 5</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Lenses and alternatives</th>
+                    <td>
+                      <span class="matrix-kicker">Lenses selected</span>
+                      <span id="matrixLenses" class="token-row"><span class="token empty">Choose lenses.</span></span>
+                    </td>
+                    <td>
+                      <span class="matrix-kicker">Alternative views</span>
+                      <span id="matrixAlternatives" class="matrix-cell-muted">Add one or two reasonable alternatives.</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Evidence and tension</th>
+                    <td>
+                      <span class="matrix-kicker">Evidence that mattered</span>
+                      <span id="matrixEvidence" class="matrix-cell-muted">Name the evidence or experience.</span>
+                    </td>
+                    <td>
+                      <span class="matrix-kicker">What became complicated</span>
+                      <span id="matrixComplicated" class="matrix-cell-muted">Explain the tension or tradeoff.</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Current position</th>
+                    <td>
+                      <span class="matrix-kicker">Now I think</span>
+                      <span id="matrixNow" class="matrix-cell-muted">Write the current thinking.</span>
+                    </td>
+                    <td>
+                      <span class="matrix-kicker">Remaining questions</span>
+                      <span id="matrixQuestions" class="matrix-cell-muted">Name what remains open.</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <section class="teacher-snapshot" aria-labelledby="teacherSnapshotTitle">
+              <div>
+                <h3 id="teacherSnapshotTitle">Teacher Review Snapshot</h3>
+                <p>A quick visual read of the student's movement across confidence, complexity, evidence, and next questions.</p>
+              </div>
+              <div class="teacher-grid">
+                <div>
+                  <span>Shift type</span>
+                  <strong id="teacherShift">Not tagged yet</strong>
+                </div>
+                <div>
+                  <span>Course context</span>
+                  <strong id="teacherContext">Not named yet</strong>
+                </div>
+                <div>
+                  <span>Thinking movement</span>
+                  <strong id="teacherMovement">No movement yet</strong>
+                </div>
+                <div>
+                  <span>Readiness</span>
+                  <strong id="teacherReadiness">0 of 7 moves complete</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="meter-stack" aria-label="Confidence and complexity movement">
+              <div class="meter-row">
+                <span>Confidence before</span>
+                <span class="mini-meter" aria-hidden="true"><span id="confidenceBeforeBar"></span></span>
+                <strong id="confidenceBeforeLabel">3 / 5</strong>
+              </div>
+              <div class="meter-row">
+                <span>Confidence now</span>
+                <span class="mini-meter" aria-hidden="true"><span id="confidenceNowBar"></span></span>
+                <strong id="confidenceNowLabel">3 / 5</strong>
+              </div>
+              <div class="meter-row">
+                <span>Complexity before</span>
+                <span class="mini-meter" aria-hidden="true"><span id="complexityBeforeBar"></span></span>
+                <strong id="complexityBeforeLabel">3 / 5</strong>
+              </div>
+              <div class="meter-row">
+                <span>Complexity now</span>
+                <span class="mini-meter" aria-hidden="true"><span id="complexityNowBar"></span></span>
+                <strong id="complexityNowLabel">3 / 5</strong>
+              </div>
+            </section>
+
+            <section class="reflection-card" aria-labelledby="reportReflectionTitle">
+              <h3 id="reportReflectionTitle">Reflection Narrative</h3>
+              <p>The editable text below is rendered here for print, PDF, and rich Blackboard paste.</p>
+              <div id="reportReflectionText"></div>
+            </section>
+          </article>
+
+          <label for="reflectionOutput">Generated reflection</label>
+          <textarea id="reflectionOutput" class="reflection-output" spellcheck="true"></textarea>
+          <div class="stage-actions">
+            <div class="left">
+              <button class="btn btn-secondary" type="button" id="generateReflection">Refresh generated text</button>
+              <button class="btn btn-quiet" type="button" id="copyReflection">Copy text only</button>
+              <button class="btn btn-quiet" type="button" id="copyDraft">Copy draft notes</button>
+            </div>
+            <div class="right">
+              <span class="toast" id="copyStatus" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>
+        <strong>Created by Marc Watkins.</strong>
+        <span> This activity is designed for college digital media studies courses.</span>
+      </div>
+      <div class="license-row" aria-label="License and disclosure">
+        <span class="license-badge">CC-BY 4.0</span>
+        <span>AI disclosure: AI assisted with drafting code and interface text; instructor review required before course use.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var fields = {
+        topic: document.getElementById("topicInput"),
+        context: document.getElementById("contextInput"),
+        audience: document.getElementById("audienceInput"),
+        initial: document.getElementById("initialBelief"),
+        altA: document.getElementById("altA"),
+        altB: document.getElementById("altB"),
+        evidence: document.getElementById("evidenceInput"),
+        complicated: document.getElementById("complicatedInput"),
+        nowThink: document.getElementById("nowThinkInput"),
+        questions: document.getElementById("questionsInput"),
+        output: document.getElementById("reflectionOutput"),
+        initialConfidence: document.getElementById("initialConfidence"),
+        initialComplexity: document.getElementById("initialComplexity"),
+        nowConfidence: document.getElementById("nowConfidence"),
+        nowComplexity: document.getElementById("nowComplexity")
+      };
+
+      var labels = {
+        progressText: document.getElementById("progressText"),
+        progressPercent: document.getElementById("progressPercent"),
+        progressBar: document.getElementById("progressBar"),
+        topicCounter: document.getElementById("topicCounter"),
+        initialWords: document.getElementById("initialWords"),
+        evidenceWords: document.getElementById("evidenceWords"),
+        nowWords: document.getElementById("nowWords"),
+        lensCount: document.getElementById("lensCount"),
+        tagCount: document.getElementById("tagCount"),
+        initialConfidenceValue: document.getElementById("initialConfidenceValue"),
+        initialComplexityValue: document.getElementById("initialComplexityValue"),
+        nowConfidenceValue: document.getElementById("nowConfidenceValue"),
+        nowComplexityValue: document.getElementById("nowComplexityValue"),
+        copyStatus: document.getElementById("copyStatus"),
+        completionBadge: document.getElementById("completionBadge"),
+        matrixTopic: document.getElementById("matrixTopic"),
+        matrixAudience: document.getElementById("matrixAudience"),
+        matrixInitial: document.getElementById("matrixInitial"),
+        matrixInitialMeter: document.getElementById("matrixInitialMeter"),
+        matrixLenses: document.getElementById("matrixLenses"),
+        matrixAlternatives: document.getElementById("matrixAlternatives"),
+        matrixEvidence: document.getElementById("matrixEvidence"),
+        matrixComplicated: document.getElementById("matrixComplicated"),
+        matrixNow: document.getElementById("matrixNow"),
+        matrixQuestions: document.getElementById("matrixQuestions"),
+        teacherShift: document.getElementById("teacherShift"),
+        teacherContext: document.getElementById("teacherContext"),
+        teacherMovement: document.getElementById("teacherMovement"),
+        teacherReadiness: document.getElementById("teacherReadiness"),
+        confidenceBeforeBar: document.getElementById("confidenceBeforeBar"),
+        confidenceNowBar: document.getElementById("confidenceNowBar"),
+        complexityBeforeBar: document.getElementById("complexityBeforeBar"),
+        complexityNowBar: document.getElementById("complexityNowBar"),
+        confidenceBeforeLabel: document.getElementById("confidenceBeforeLabel"),
+        confidenceNowLabel: document.getElementById("confidenceNowLabel"),
+        complexityBeforeLabel: document.getElementById("complexityBeforeLabel"),
+        complexityNowLabel: document.getElementById("complexityNowLabel"),
+        reportReflectionText: document.getElementById("reportReflectionText")
+      };
+
+      var tagButtons = Array.prototype.slice.call(document.querySelectorAll("#tagChoices .chip"));
+      var topicButtons = Array.prototype.slice.call(document.querySelectorAll("#topicChoices .choice"));
+      var lensInputs = Array.prototype.slice.call(document.querySelectorAll("input[name='lens']"));
+      var outputManuallyEdited = false;
+
+      function clean(value) {
+        return String(value || "").replace(/\s+/g, " ").trim();
+      }
+
+      function cleanPreserveBreaks(value) {
+        return String(value || "")
+          .replace(/\r\n/g, "\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+      }
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function wordCount(value) {
+        var text = clean(value);
+        return text ? text.split(" ").length : 0;
+      }
+
+      function sentence(value, fallback) {
+        var text = clean(value);
+        return text || fallback;
+      }
+
+      function selectedTags() {
+        return tagButtons
+          .filter(function (button) {
+            return button.getAttribute("aria-pressed") === "true";
+          })
+          .map(function (button) {
+            return button.dataset.tag;
+          });
+      }
+
+      function selectedLenses() {
+        return lensInputs
+          .filter(function (input) {
+            return input.checked;
+          })
+          .map(function (input) {
+            return input.value;
+          });
+      }
+
+      function scalePhrase(value) {
+        var map = {
+          "1": "very low",
+          "2": "somewhat low",
+          "3": "moderate",
+          "4": "fairly high",
+          "5": "very high"
+        };
+        return map[String(value)] || "moderate";
+      }
+
+      function listOrFallback(items, fallback) {
+        if (!items.length) {
+          return fallback;
+        }
+
+        if (items.length === 1) {
+          return items[0];
+        }
+
+        if (items.length === 2) {
+          return items[0] + " and " + items[1];
+        }
+
+        return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+      }
+
+      function tagLabel(tag) {
+        var labelsByTag = {
+          changed: "Changed",
+          complicated: "Complicated",
+          reinforced: "Reinforced",
+          unresolved: "Unresolved"
+        };
+        return labelsByTag[tag] || tag;
+      }
+
+      function setPreviewText(element, value, fallback) {
+        var text = clean(value);
+        element.textContent = text || fallback;
+        element.classList.toggle("matrix-cell-muted", !text);
+      }
+
+      function tokenHtml(items, fallback, useTone) {
+        if (!items.length) {
+          return '<span class="token empty">' + escapeHtml(fallback) + "</span>";
+        }
+
+        return items.map(function (item) {
+          var tone = useTone ? ' data-tone="' + escapeHtml(item) + '"' : "";
+          var label = useTone ? tagLabel(item) : item;
+          return '<span class="token"' + tone + ">" + escapeHtml(label) + "</span>";
+        }).join(" ");
+      }
+
+      function scalePercent(value) {
+        return Math.max(0, Math.min(100, (Number(value) || 0) * 20));
+      }
+
+      function movementSummary() {
+        var confidenceDelta = Number(fields.nowConfidence.value) - Number(fields.initialConfidence.value);
+        var complexityDelta = Number(fields.nowComplexity.value) - Number(fields.initialComplexity.value);
+        var parts = [];
+
+        if (confidenceDelta > 0) {
+          parts.push("confidence increased");
+        } else if (confidenceDelta < 0) {
+          parts.push("confidence became more tentative");
+        } else {
+          parts.push("confidence stayed steady");
+        }
+
+        if (complexityDelta > 0) {
+          parts.push("complexity increased");
+        } else if (complexityDelta < 0) {
+          parts.push("complexity narrowed");
+        } else {
+          parts.push("complexity stayed steady");
+        }
+
+        return parts.join("; ");
+      }
+
+      function reportData() {
+        var progress = progressItems();
+        var tags = selectedTags();
+        var lenses = selectedLenses();
+        var alternatives = [clean(fields.altA.value), clean(fields.altB.value)].filter(Boolean);
+
+        return {
+          progress: progress,
+          percent: Math.round((progress.complete / progress.total) * 100),
+          topic: clean(fields.topic.value),
+          context: clean(fields.context.value),
+          audience: clean(fields.audience.value),
+          initial: clean(fields.initial.value),
+          evidence: clean(fields.evidence.value),
+          complicated: clean(fields.complicated.value),
+          nowThink: clean(fields.nowThink.value),
+          questions: clean(fields.questions.value),
+          alternatives: alternatives,
+          tags: tags,
+          lenses: lenses,
+          movement: movementSummary(),
+          initialConfidence: fields.initialConfidence.value,
+          initialComplexity: fields.initialComplexity.value,
+          nowConfidence: fields.nowConfidence.value,
+          nowComplexity: fields.nowComplexity.value,
+          reflection: cleanPreserveBreaks(fields.output.value)
+        };
+      }
+
+      function renderReflectionParagraphs(text) {
+        var value = cleanPreserveBreaks(text);
+
+        if (!value) {
+          labels.reportReflectionText.innerHTML = '<p class="placeholder-text">Refresh the generated text or write the reflection narrative.</p>';
+          return;
+        }
+
+        labels.reportReflectionText.innerHTML = value.split(/\n{2,}/).map(function (paragraph) {
+          return "<p>" + escapeHtml(paragraph).replace(/\n/g, "<br>") + "</p>";
+        }).join("");
+      }
+
+      function updateReportPreview() {
+        var data = reportData();
+        labels.completionBadge.textContent = data.percent + "% complete";
+        setPreviewText(labels.matrixTopic, data.topic, "Add a topic.");
+        setPreviewText(labels.matrixAudience, data.audience, "Name who is affected.");
+        setPreviewText(labels.matrixInitial, data.initial, "Write the first belief.");
+        labels.matrixInitialMeter.textContent = "Confidence " + data.initialConfidence + " / 5, complexity " + data.initialComplexity + " / 5";
+        labels.matrixLenses.innerHTML = tokenHtml(data.lenses, "Choose lenses.", false);
+        setPreviewText(labels.matrixAlternatives, data.alternatives.join(" / "), "Add one or two reasonable alternatives.");
+        setPreviewText(labels.matrixEvidence, data.evidence, "Name the evidence or experience.");
+        setPreviewText(labels.matrixComplicated, data.complicated, "Explain the tension or tradeoff.");
+        setPreviewText(labels.matrixNow, data.nowThink, "Write the current thinking.");
+        setPreviewText(labels.matrixQuestions, data.questions, "Name what remains open.");
+        labels.teacherShift.innerHTML = tokenHtml(data.tags, "Not tagged yet", true);
+        labels.teacherContext.textContent = data.context || "Not named yet";
+        labels.teacherMovement.textContent = data.movement;
+        labels.teacherReadiness.textContent = data.progress.complete + " of " + data.progress.total + " moves complete";
+
+        labels.confidenceBeforeBar.style.width = scalePercent(data.initialConfidence) + "%";
+        labels.confidenceNowBar.style.width = scalePercent(data.nowConfidence) + "%";
+        labels.complexityBeforeBar.style.width = scalePercent(data.initialComplexity) + "%";
+        labels.complexityNowBar.style.width = scalePercent(data.nowComplexity) + "%";
+        labels.confidenceBeforeLabel.textContent = data.initialConfidence + " / 5";
+        labels.confidenceNowLabel.textContent = data.nowConfidence + " / 5";
+        labels.complexityBeforeLabel.textContent = data.initialComplexity + " / 5";
+        labels.complexityNowLabel.textContent = data.nowComplexity + " / 5";
+        renderReflectionParagraphs(data.reflection);
+      }
+
+      function progressItems() {
+        var complete = 0;
+        var total = 7;
+
+        if (clean(fields.topic.value)) complete += 1;
+        if (wordCount(fields.initial.value) >= 8) complete += 1;
+        if (selectedLenses().length > 0 || clean(fields.altA.value) || clean(fields.altB.value)) complete += 1;
+        if (wordCount(fields.evidence.value) >= 6) complete += 1;
+        if (wordCount(fields.complicated.value) >= 6) complete += 1;
+        if (selectedTags().length > 0) complete += 1;
+        if (wordCount(fields.nowThink.value) >= 8 || wordCount(fields.questions.value) >= 4) complete += 1;
+
+        return { complete: complete, total: total };
+      }
+
+      function buildReflection() {
+        var tags = selectedTags();
+        var lenses = selectedLenses();
+        var topic = sentence(fields.topic.value, "[add topic]");
+        var context = clean(fields.context.value);
+        var audience = clean(fields.audience.value);
+        var initial = sentence(fields.initial.value, "[write what you used to think]");
+        var evidence = sentence(fields.evidence.value, "[name the evidence that mattered]");
+        var complicated = sentence(fields.complicated.value, "[explain what became more complicated]");
+        var nowThink = sentence(fields.nowThink.value, "[write what you now think]");
+        var questions = sentence(fields.questions.value, "[name the questions that remain]");
+        var altA = clean(fields.altA.value);
+        var altB = clean(fields.altB.value);
+        var contextLine = context ? "Course context: " + context + "\n" : "";
+        var audienceLine = audience ? "People or communities affected: " + audience + "\n" : "";
+        var alternatives = [altA, altB].filter(Boolean);
+        var alternativesLine = alternatives.length
+          ? "Alternative views I considered: " + alternatives.join(" / ") + "\n"
+          : "";
+        var lensLine = "Lenses used: " + listOrFallback(lenses, "[choose one or more lenses]") + "\n";
+        var tagLine = "Tags: " + listOrFallback(tags, "[choose tags: changed, complicated, reinforced, unresolved]") + "\n";
+        var movementLine = "At first, my confidence was " + scalePhrase(fields.initialConfidence.value) +
+          " and the issue seemed " + scalePhrase(fields.initialComplexity.value) +
+          " in complexity. Now my confidence is " + scalePhrase(fields.nowConfidence.value) +
+          " and the issue feels " + scalePhrase(fields.nowComplexity.value) + " in complexity.";
+
+        return "I Used to Think / Now I Think Reflection\n" +
+          "Topic: " + topic + "\n" +
+          contextLine +
+          audienceLine +
+          lensLine +
+          tagLine +
+          "\n" +
+          "I used to think: " + initial + "\n\n" +
+          "What shifted or deepened: " + complicated + "\n\n" +
+          "Evidence that mattered: " + evidence + "\n\n" +
+          alternativesLine +
+          "Now I think: " + nowThink + "\n\n" +
+          "Questions that remain: " + questions + "\n\n" +
+          movementLine;
+      }
+
+      function buildDraftNotes() {
+        return "Draft notes for I Used to Think / Now I Think\n\n" +
+          "Topic: " + clean(fields.topic.value) + "\n" +
+          "Course context or source: " + clean(fields.context.value) + "\n" +
+          "Audience or community affected: " + clean(fields.audience.value) + "\n\n" +
+          "Initial belief:\n" + clean(fields.initial.value) + "\n\n" +
+          "Alternative A:\n" + clean(fields.altA.value) + "\n\n" +
+          "Alternative B:\n" + clean(fields.altB.value) + "\n\n" +
+          "Evidence:\n" + clean(fields.evidence.value) + "\n\n" +
+          "What became complicated:\n" + clean(fields.complicated.value) + "\n\n" +
+          "Tags: " + selectedTags().join(", ") + "\n" +
+          "Lenses: " + selectedLenses().join(", ") + "\n\n" +
+          "Now I think:\n" + clean(fields.nowThink.value) + "\n\n" +
+          "Questions that remain:\n" + clean(fields.questions.value);
+      }
+
+      function buildReportText() {
+        var data = reportData();
+        return "I Used to Think / Now I Think Blackboard Report\n\n" +
+          "Visual Synthesis Matrix\n" +
+          "Focus: " + (data.topic || "[topic not added]") + "\n" +
+          "Audience or community: " + (data.audience || "[audience not named]") + "\n" +
+          "Starting belief: " + (data.initial || "[initial belief not written]") + "\n" +
+          "Starting stance: confidence " + data.initialConfidence + " / 5, complexity " + data.initialComplexity + " / 5\n" +
+          "Lenses selected: " + listOrFallback(data.lenses, "[lenses not selected]") + "\n" +
+          "Alternative views: " + listOrFallback(data.alternatives, "[alternatives not added]") + "\n" +
+          "Evidence that mattered: " + (data.evidence || "[evidence not named]") + "\n" +
+          "What became complicated: " + (data.complicated || "[tension not explained]") + "\n" +
+          "Now I think: " + (data.nowThink || "[current thinking not written]") + "\n" +
+          "Questions that remain: " + (data.questions || "[remaining questions not named]") + "\n\n" +
+          "Teacher Review Snapshot\n" +
+          "Shift type: " + listOrFallback(data.tags.map(tagLabel), "Not tagged yet") + "\n" +
+          "Course context: " + (data.context || "Not named yet") + "\n" +
+          "Thinking movement: " + data.movement + "\n" +
+          "Readiness: " + data.progress.complete + " of " + data.progress.total + " moves complete\n\n" +
+          "Reflection Narrative\n" +
+          (data.reflection || "[reflection narrative not generated]");
+      }
+
+      function inlineCell(label, value) {
+        var display = value || "<em style=\"color:#5c6675;\">Not added yet</em>";
+        return "<span style=\"display:block;color:#5c6675;font-size:12px;font-weight:700;text-transform:uppercase;\">" +
+          escapeHtml(label) + "</span><span>" + display + "</span>";
+      }
+
+      function inlineTokenHtml(items, fallback, useTone) {
+        if (!items.length) {
+          return "<span style=\"display:inline-block;margin:2px;padding:4px 8px;border:1px solid #d6dde7;border-radius:6px;background:#f5f6f8;color:#454d59;font-weight:700;\">" +
+            escapeHtml(fallback) + "</span>";
+        }
+
+        return items.map(function (item) {
+          var colorMap = {
+            changed: "#c8102e",
+            complicated: "#7a4e00",
+            reinforced: "#136b46",
+            unresolved: "#454d59"
+          };
+          var color = useTone ? colorMap[item] || "#13294b" : "#13294b";
+          var label = useTone ? tagLabel(item) : item;
+          return "<span style=\"display:inline-block;margin:2px;padding:4px 8px;border:1px solid #d6dde7;border-radius:6px;background:#f5f9fd;color:" +
+            color + ";font-weight:700;\">" + escapeHtml(label) + "</span>";
+        }).join(" ");
+      }
+
+      function inlineMeter(label, value) {
+        var percent = scalePercent(value);
+        return "<tr>" +
+          "<td style=\"padding:6px 8px;border:1px solid #d6dde7;font-weight:700;color:#13294b;\">" + escapeHtml(label) + "</td>" +
+          "<td style=\"padding:6px 8px;border:1px solid #d6dde7;\"><div style=\"height:10px;border-radius:999px;background:#edf0f3;overflow:hidden;\"><span style=\"display:block;width:" +
+          percent + "%;height:10px;border-radius:999px;background:#c8102e;\"></span></div></td>" +
+          "<td style=\"padding:6px 8px;border:1px solid #d6dde7;font-weight:700;white-space:nowrap;\">" + escapeHtml(value) + " / 5</td>" +
+          "</tr>";
+      }
+
+      function buildReportHtml() {
+        var data = reportData();
+        var reflectionHtml = data.reflection
+          ? data.reflection.split(/\n{2,}/).map(function (paragraph) {
+              return "<p style=\"margin:0 0 10px;\">" + escapeHtml(paragraph).replace(/\n/g, "<br>") + "</p>";
+            }).join("")
+          : "<p style=\"margin:0;color:#5c6675;\"><em>Reflection narrative not generated.</em></p>";
+
+        return "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#172033;line-height:1.45;\">" +
+          "<h2 style=\"margin:0 0 8px;color:#13294b;\">I Used to Think / Now I Think Blackboard Report</h2>" +
+          "<p style=\"margin:0 0 14px;color:#5c6675;font-weight:700;\">Visual synthesis matrix and teacher review snapshot</p>" +
+          "<table style=\"width:100%;border-collapse:collapse;margin:0 0 14px;border:1px solid #d6dde7;\">" +
+          "<thead><tr>" +
+          "<th style=\"padding:10px;border:1px solid #d6dde7;background:#13294b;color:#fff;text-align:left;\">Choice point</th>" +
+          "<th style=\"padding:10px;border:1px solid #d6dde7;background:#13294b;color:#fff;text-align:left;\">Student selection</th>" +
+          "<th style=\"padding:10px;border:1px solid #d6dde7;background:#13294b;color:#fff;text-align:left;\">How it guides the reflection</th>" +
+          "</tr></thead><tbody>" +
+          "<tr><th style=\"padding:10px;border:1px solid #d6dde7;background:#fbfcfe;text-align:left;color:#13294b;\">Focus</th><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Topic", escapeHtml(data.topic)) + "</td><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Audience or community", escapeHtml(data.audience)) + "</td></tr>" +
+          "<tr><th style=\"padding:10px;border:1px solid #d6dde7;background:#fbfcfe;text-align:left;color:#13294b;\">Starting belief</th><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("I used to think", escapeHtml(data.initial)) + "</td><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Starting stance", "Confidence " + escapeHtml(data.initialConfidence) + " / 5, complexity " + escapeHtml(data.initialComplexity) + " / 5") + "</td></tr>" +
+          "<tr><th style=\"padding:10px;border:1px solid #d6dde7;background:#fbfcfe;text-align:left;color:#13294b;\">Lenses and alternatives</th><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Lenses selected", inlineTokenHtml(data.lenses, "Choose lenses", false)) + "</td><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Alternative views", escapeHtml(data.alternatives.join(" / "))) + "</td></tr>" +
+          "<tr><th style=\"padding:10px;border:1px solid #d6dde7;background:#fbfcfe;text-align:left;color:#13294b;\">Evidence and tension</th><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Evidence that mattered", escapeHtml(data.evidence)) + "</td><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("What became complicated", escapeHtml(data.complicated)) + "</td></tr>" +
+          "<tr><th style=\"padding:10px;border:1px solid #d6dde7;background:#fbfcfe;text-align:left;color:#13294b;\">Current position</th><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Now I think", escapeHtml(data.nowThink)) + "</td><td style=\"padding:10px;border:1px solid #d6dde7;\">" +
+          inlineCell("Remaining questions", escapeHtml(data.questions)) + "</td></tr>" +
+          "</tbody></table>" +
+          "<table style=\"width:100%;border-collapse:collapse;margin:0 0 14px;border:1px solid #d6dde7;\">" +
+          "<caption style=\"caption-side:top;text-align:left;padding:0 0 6px;color:#13294b;font-weight:700;\">Teacher Review Snapshot</caption>" +
+          "<tr><td style=\"padding:10px;border:1px solid #d6dde7;\"><strong>Shift type</strong><br>" + inlineTokenHtml(data.tags, "Not tagged yet", true) + "</td>" +
+          "<td style=\"padding:10px;border:1px solid #d6dde7;\"><strong>Course context</strong><br>" + escapeHtml(data.context || "Not named yet") + "</td>" +
+          "<td style=\"padding:10px;border:1px solid #d6dde7;\"><strong>Thinking movement</strong><br>" + escapeHtml(data.movement) + "</td>" +
+          "<td style=\"padding:10px;border:1px solid #d6dde7;\"><strong>Readiness</strong><br>" + data.progress.complete + " of " + data.progress.total + " moves complete</td></tr>" +
+          "</table>" +
+          "<table style=\"width:100%;border-collapse:collapse;margin:0 0 14px;\">" +
+          inlineMeter("Confidence before", data.initialConfidence) +
+          inlineMeter("Confidence now", data.nowConfidence) +
+          inlineMeter("Complexity before", data.initialComplexity) +
+          inlineMeter("Complexity now", data.nowComplexity) +
+          "</table>" +
+          "<h3 style=\"margin:16px 0 8px;color:#13294b;\">Reflection Narrative</h3>" +
+          reflectionHtml +
+          "</div>";
+      }
+
+      function updateOutput(shouldOverwrite) {
+        if (shouldOverwrite || !outputManuallyEdited) {
+          fields.output.value = buildReflection();
+        }
+      }
+
+      function updateProgress() {
+        var progress = progressItems();
+        var percent = Math.round((progress.complete / progress.total) * 100);
+        labels.progressText.textContent = progress.complete + " of " + progress.total + " reflection moves complete";
+        labels.progressPercent.textContent = percent + "%";
+        labels.progressBar.style.width = percent + "%";
+      }
+
+      function updateCounts() {
+        labels.topicCounter.textContent = clean(fields.topic.value) ? "Topic ready" : "Waiting for a topic";
+        labels.initialWords.textContent = wordCount(fields.initial.value);
+        labels.evidenceWords.textContent = wordCount(fields.evidence.value);
+        labels.nowWords.textContent = wordCount(fields.nowThink.value);
+        labels.lensCount.textContent = selectedLenses().length;
+        labels.tagCount.textContent = selectedTags().length;
+        labels.initialConfidenceValue.textContent = fields.initialConfidence.value + " / 5";
+        labels.initialComplexityValue.textContent = fields.initialComplexity.value + " / 5";
+        labels.nowConfidenceValue.textContent = fields.nowConfidence.value + " / 5";
+        labels.nowComplexityValue.textContent = fields.nowComplexity.value + " / 5";
+      }
+
+      function updateAll() {
+        updateCounts();
+        updateProgress();
+        updateOutput(false);
+        updateReportPreview();
+      }
+
+      function setTopic(button) {
+        fields.topic.value = button.dataset.topic || "";
+        topicButtons.forEach(function (item) {
+          item.setAttribute("aria-pressed", item === button ? "true" : "false");
+        });
+        updateAll();
+        fields.topic.focus();
+      }
+
+      function toggleTag(button) {
+        var pressed = button.getAttribute("aria-pressed") === "true";
+        button.setAttribute("aria-pressed", pressed ? "false" : "true");
+        updateAll();
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text);
+        }
+
+        fields.output.focus();
+        fields.output.select();
+        return new Promise(function (resolve, reject) {
+          try {
+            var successful = document.execCommand("copy");
+            if (successful) {
+              resolve();
+            } else {
+              reject(new Error("Copy command was unavailable."));
+            }
+          } catch (error) {
+            reject(error);
+          }
+        });
+      }
+
+      function showStatus(message) {
+        labels.copyStatus.textContent = message;
+        window.clearTimeout(showStatus.timer);
+        showStatus.timer = window.setTimeout(function () {
+          labels.copyStatus.textContent = "";
+        }, 3500);
+      }
+
+      function copyReflection() {
+        if (!clean(fields.output.value)) {
+          updateOutput(true);
+          updateReportPreview();
+        }
+
+        copyText(fields.output.value)
+          .then(function () {
+            showStatus("Text copied. Use Copy report for the visual version.");
+          })
+          .catch(function () {
+            fields.output.focus();
+            fields.output.select();
+            showStatus("Copy failed. Select the text and copy manually.");
+          });
+      }
+
+      function copyReport() {
+        if (!clean(fields.output.value)) {
+          updateOutput(true);
+        }
+
+        updateReportPreview();
+
+        var html = buildReportHtml();
+        var text = buildReportText();
+
+        if (navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([
+            new window.ClipboardItem({
+              "text/html": new Blob([html], { type: "text/html" }),
+              "text/plain": new Blob([text], { type: "text/plain" })
+            })
+          ])
+            .then(function () {
+              showStatus("Report copied with visual matrix. Paste it into Blackboard.");
+            })
+            .catch(function () {
+              copyText(text)
+                .then(function () {
+                  showStatus("Plain text copied. Rich copy was blocked by this browser.");
+                })
+                .catch(function () {
+                  showStatus("Copy failed. Use Print or PDF instead.");
+                });
+            });
+          return;
+        }
+
+        copyText(text)
+          .then(function () {
+            showStatus("Plain text copied. Rich copy is not supported by this browser.");
+          })
+          .catch(function () {
+            showStatus("Copy failed. Use Print or PDF instead.");
+          });
+      }
+
+      function openPrintDialog(mode) {
+        if (!clean(fields.output.value)) {
+          updateOutput(true);
+        }
+
+        updateReportPreview();
+        showStatus(mode === "pdf" ? "Use the print dialog to save the report as a PDF." : "Print dialog opened for the completed report.");
+        window.setTimeout(function () {
+          window.print();
+        }, 50);
+      }
+
+      function copyDraft() {
+        copyText(buildDraftNotes())
+          .then(function () {
+            showStatus("Draft notes copied.");
+          })
+          .catch(function () {
+            showStatus("Copy failed. Use the final response box to copy manually.");
+          });
+      }
+
+      function resetActivity() {
+        var confirmed = window.confirm("Clear all fields in this page? This cannot be undone.");
+        if (!confirmed) {
+          return;
+        }
+
+        Object.keys(fields).forEach(function (key) {
+          if (fields[key] && "value" in fields[key]) {
+            if (fields[key].type === "range") {
+              fields[key].value = "3";
+            } else {
+              fields[key].value = "";
+            }
+          }
+        });
+
+        tagButtons.forEach(function (button) {
+          button.setAttribute("aria-pressed", "false");
+        });
+        topicButtons.forEach(function (button) {
+          button.setAttribute("aria-pressed", "false");
+        });
+        lensInputs.forEach(function (input) {
+          input.checked = false;
+        });
+
+        outputManuallyEdited = false;
+        updateOutput(true);
+        updateAll();
+        fields.topic.focus();
+      }
+
+      topicButtons.forEach(function (button) {
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", function () {
+          setTopic(button);
+        });
+      });
+
+      tagButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          toggleTag(button);
+        });
+      });
+
+      Object.keys(fields).forEach(function (key) {
+        var element = fields[key];
+        if (!element || key === "output") {
+          return;
+        }
+
+        element.addEventListener("input", updateAll);
+        element.addEventListener("change", updateAll);
+      });
+
+      lensInputs.forEach(function (input) {
+        input.addEventListener("change", updateAll);
+      });
+
+      fields.output.addEventListener("input", function () {
+        outputManuallyEdited = true;
+        updateReportPreview();
+      });
+
+      document.getElementById("generateReflection").addEventListener("click", function () {
+        outputManuallyEdited = false;
+        updateOutput(true);
+        updateReportPreview();
+        showStatus("Reflection refreshed.");
+      });
+
+      document.getElementById("copyReport").addEventListener("click", copyReport);
+      document.getElementById("copyReflection").addEventListener("click", copyReflection);
+      document.getElementById("copyDraft").addEventListener("click", copyDraft);
+      document.getElementById("printReport").addEventListener("click", function () {
+        openPrintDialog("print");
+      });
+      document.getElementById("pdfReport").addEventListener("click", function () {
+        openPrintDialog("pdf");
+      });
+      document.getElementById("resetActivity").addEventListener("click", resetActivity);
+      document.getElementById("jumpOutput").addEventListener("click", function () {
+        document.getElementById("outputTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("blackboardReport").focus();
+      });
+
+      updateOutput(true);
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
